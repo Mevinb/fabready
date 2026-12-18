@@ -52,7 +52,11 @@ fixes that.
    test (free), waitlist only. No prices shown, no payment links.
 2. **Switch-on (post-move, business entity + payment rails in place):**
    hosted layer launches with per-package pricing first (simplest to
-   charge for, closest to the outcome), subscription second.
+   charge for, closest to the outcome), subscription second. Hosting
+   costs at this point are a small VPS (~$5–10/mo) plus a domain
+   (~$10–15/yr); Rakshit approved that scale of fee on 2026-12-18 —
+   "small fee is ok if it scales" — i.e. spend stays proportional to
+   paying usage, and nothing is bought before switch-on.
 3. **After first paying cohort:** team tier, second fab (PCBWay),
    SkillSentry's paid remediation tier reuses the same hosted/billing
    base — the five builds share one commercial chassis.
