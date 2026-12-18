@@ -60,7 +60,12 @@ before ever being celebrated).
 - Cross-link from KiCad Preflight's README (our own repo, one line:
   "want it fixed, not just flagged? see FabReady") — 1 edit, own repo.
 
-### Phase B — Prove-or-kill testers (needs Rakshit's go-ahead: 2 posts)
+### Phase B — Prove-or-kill testers — ON HOLD (Rakshit, 2026-12-18: "No public facing for now")
+No posts, no outreach, no drafts being pushed anywhere. The tester
+test waits until Rakshit lifts this; until then the engine is hardened
+against sample and mutated boards only, and the prove-or-kill verdict
+clock has not started. Original plan, for when it reopens (needs
+Rakshit's go-ahead: 2 posts):
 The ramp's centre of gravity. Drafted first, posted only on his word:
 - KiCad forum post, help-ask framing: "built a tool that fixes the
   top DFM holds and packages a board for JLCPCB — looking for 15–20
@@ -95,7 +100,7 @@ charge.
 
 | When | Target |
 |---|---|
-| End of Dec 2026 | Shelf complete (Phase A), Phase B drafts ready for approval |
-| Jan 2027 | 15–20 testers recruited; prove-or-kill verdict reached |
+| End of Dec 2026 | Shelf complete (Phase A) |
+| Jan 2027 | Tester recruitment + prove-or-kill verdict — only if Phase B is reopened by Rakshit; otherwise engine hardening continues |
 | Feb 2027 | ≥3 repeat users (second board through FabReady); PCM submitted if plugin ready |
 | Switch-on (post-move) | First 10 paying packages within a month of Phase D |
