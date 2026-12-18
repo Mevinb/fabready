@@ -54,6 +54,7 @@ in `docs/BENCHMARK.md`. Nothing here claims that coverage.
 - `docs/BENCHMARK.md` — public benchmark plan (SkillScan standard)
 - `docs/PROVE_OR_KILL.md` — the 15–20 user test, kill/prove criteria
 - `docs/MONETIZATION.md` — the paid-later plan (designed now, off until after the India move)
+- `docs/USER_RAMP.md` — how users actually arrive, from the other repos' lessons
 - `CONTRIBUTING.md` — where help is wanted, and what stays out of scope
 
 ## First milestone (prove-or-kill, not a launch)
