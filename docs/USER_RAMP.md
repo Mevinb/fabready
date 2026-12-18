@@ -60,17 +60,19 @@ before ever being celebrated).
 - Cross-link from KiCad Preflight's README (our own repo, one line:
   "want it fixed, not just flagged? see FabReady") — 1 edit, own repo.
 
-### Phase B — Prove-or-kill testers — ON HOLD (Rakshit, 2026-12-18: "No public facing for now")
-No posts, no outreach, no drafts being pushed anywhere. The tester
-test waits until Rakshit lifts this; until then the engine is hardened
-against sample and mutated boards only, and the prove-or-kill verdict
-clock has not started. Original plan, for when it reopens (needs
-Rakshit's go-ahead: 2 posts):
+### Phase B — Prove-or-kill testers — PARTIALLY REOPENED (Rakshit, 2026-12-18)
+"No public facing for now" — then clarified the same day: **Reddit is
+out; the KiCad forum is OK.** One forum post, help-ask framing, drafted
+first and posted only after Rakshit approves the exact text (1 post,
+1 approval). Everything else public-facing stays off. For the record:
+no KiCad *forum* post has been made before — the earlier KiCad-ecosystem
+push was the Preflight PCM submission (Dec 17) and an upstream
+InteractiveHtmlBom PR, not forum posts. Original plan:
 The ramp's centre of gravity. Drafted first, posted only on his word:
 - KiCad forum post, help-ask framing: "built a tool that fixes the
   top DFM holds and packages a board for JLCPCB — looking for 15–20
   people about to order a board to try it and tell me what breaks."
-- r/KiCad post, same framing.
+- ~~r/KiCad post~~ — dropped 2026-12-18 (Rakshit: Reddit out).
 - Target: 15–20 testers in 2–3 weeks; success/kill per
   docs/PROVE_OR_KILL.md (<5 real boards = kill; ≥1 first-pass EQ +
   pull for more fabs = prove).
