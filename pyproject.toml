@@ -15,3 +15,6 @@ dev = []
 
 [tool.setuptools.packages.find]
 include = ["fabready*"]
+
+[tool.setuptools.package-data]
+fabready = ["data/*.json", "data/fabs/*.json"]
