@@ -56,7 +56,9 @@ before ever being celebrated).
 - GitHub topics + description set (done 2026-12-18).
 - 2 starter/help issues stocked at all times (standing rule).
 - README leads with a worked example (real BOM in → report out).
-- CI workflow so the repo shows green and contributors can test.
+- CI workflow so the repo shows green and contributors can test
+  (done 2026-12-18: `.github/workflows/tests.yml`, suite runs on every
+  push and PR).
 - Cross-link from KiCad Preflight's README (our own repo, one line:
   "want it fixed, not just flagged? see FabReady") — 1 edit, own repo.
 
