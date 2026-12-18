@@ -1,5 +1,5 @@
 name: FabReady
-description: "Fix top-5 mechanical DFM classes in a branch and emit a fab-ready package. Scaffold — unpublished."
+description: "Fix top-5 mechanical DFM classes in a branch and emit a fab-ready package."
 inputs:
   project_path: { required: true }
   fab: { default: "jlcpcb" }
@@ -8,5 +8,5 @@ inputs:
 runs:
   using: composite
   steps:
-    - run: echo "FabReady scaffold — pipeline not implemented yet"
+    - run: echo "FabReady Action wrapper is not wired yet — run 'python -m fabready' from the repo for the phase-1 CLI (BOM scrub report + CPL generation)."
       shell: bash

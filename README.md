@@ -1,7 +1,7 @@
 # FabReady
 
-**Status: local spec + scaffold only — not published, not pushed, no launch.**
-**Date: 2026-12-18**
+**Status: public repo, early build — no launch, no advertising.**
+**Spec + phase 1 landed 2026-12-18.**
 
 FabReady is the agentic evolution of KiCad Preflight: Preflight *checks*,
 FabReady *fixes, packages, and proves* — in a branch, with a human-readable
@@ -10,8 +10,27 @@ diff, and a human approving every irreversible step.
 The existing `kicad-preflight` CLI stays unchanged as the free MIT engine
 underneath. FabReady is a new repo and a new layer: it consumes Preflight
 findings, applies only mechanical, reversible fixes, re-runs Preflight +
-KiCad DRC (when available) to verify, scrubs the BOM against live LCSC
-stock, and emits a validated fab-ready package.
+KiCad DRC (when available) to verify, scrubs the BOM, and emits a
+validated fab-ready package.
+
+## What works today (phase 1)
+
+- `python -m fabready bom-scrub BOM.csv` — FIX-5 BOM scrub in
+  **report-only** mode: missing/placeholder part numbers, quantity vs
+  reference-count mismatches, duplicate references, and what *would*
+  change under the exact-match rule in `docs/TOP5_FIXES.md`. It writes
+  nothing. Stock flags come from a bundled, clearly labelled SAMPLE
+  dataset — **live LCSC lookup is not built yet** and every report
+  says so.
+- `python -m fabready cpl BOARD.kicad_pcb` — FIX-4 CPL generation in
+  JLCPCB format, with a coverage report. The rotation-offset table is
+  deliberately empty until entries are verified against real orders:
+  unknown footprints pass through unrotated and flagged, never guessed.
+- 27 tests, stdlib only: `python3 -m unittest discover -s tests`
+
+Not built yet: FIX-1 silk clip, FIX-2 outline snap, FIX-3 zone refill,
+the GitHub Action wiring, the KiCad plugin, and the benchmark corpus
+in `docs/BENCHMARK.md`. Nothing here claims that coverage.
 
 ## Hard rules
 
