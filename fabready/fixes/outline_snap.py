@@ -491,7 +491,7 @@ def analyze_outline(text):
 
 
 def analyze_outline_file(path):
-    return analyze_outline(Path(path).read_text(encoding="utf-8"))
+    return analyze_outline(Path(path).read_bytes().decode("utf-8"))
 
 
 # --- apply(): targeted textual replacement -----------------------------

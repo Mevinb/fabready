@@ -38,7 +38,7 @@ validated fab-ready package.
   multiple chains or gaps, branching vertices, a larger gap, or a
   missing outline → abstain with a stated reason, nothing written. An
   already-closed outline is a clean no-op.
-- 49 tests, stdlib only: `python3 -m unittest discover -s tests`
+- 55 tests, stdlib only: `python3 -m unittest discover -s tests`
 
 **Dependency:** FabReady reuses the KiCad Preflight engine for parsing
 (it does not reimplement it). Point it at a checkout of

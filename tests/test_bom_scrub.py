@@ -13,6 +13,43 @@ PREFLIGHT_SAMPLES = (Path.home() / "workspace" / "agentic-spikes" /
                      "kicad-preflight-src" / "samples")
 
 
+class DatasetValidationTest(unittest.TestCase):
+    """Adversarial review M2: a structurally malformed dataset must be
+    refused with ValueError (CLI maps it to a clean usage error, exit
+    3) — never an AttributeError traceback."""
+
+    def _dataset_file(self, tmp, obj):
+        import tempfile  # noqa: F401  (kept local to this class)
+        path = Path(tmp) / "ds.json"
+        path.write_text(json.dumps(obj), encoding="utf-8")
+        return path
+
+    def test_parts_not_objects_refused(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self._dataset_file(
+                tmp, {"name": "SAMPLE x", "parts": [42]})
+            with self.assertRaises(ValueError):
+                bom_scrub.load_sample_dataset(path)
+
+    def test_parts_not_a_list_refused(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self._dataset_file(
+                tmp, {"name": "SAMPLE x", "parts": {"a": 1}})
+            with self.assertRaises(ValueError):
+                bom_scrub.load_sample_dataset(path)
+
+    def test_alternates_not_an_object_refused(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self._dataset_file(
+                tmp, {"name": "SAMPLE x", "parts": [],
+                      "alternates_by_lcsc": [1, 2]})
+            with self.assertRaises(ValueError):
+                bom_scrub.load_sample_dataset(path)
+
+
 def codes(report):
     return [f["code"] for f in report["flagged"]]
 

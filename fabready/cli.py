@@ -43,24 +43,27 @@ def _outline_snap(args):
         print("fabready: usage error: outline-snap --out must not name "
               "the input board (never edits in place)", file=sys.stderr)
         return 3
-    text = Path(args.pcb).read_text(encoding="utf-8")
+    # Bytes in, bytes out: the snapped copy must preserve the input's
+    # line endings exactly (CRLF boards stay CRLF) — read_text /
+    # write_text would silently translate them (adversarial review M1).
+    text = Path(args.pcb).read_bytes().decode("utf-8")
     report = outline_snap.analyze_outline(text)
-    sys.stdout.write(outline_snap.render_text(report))
     written = False
+    edited = None
+    if args.out and report["verdict"] == "snap":
+        try:
+            edited = outline_snap.apply(text)
+        except outline_snap.AbstainError as exc:
+            # Tokens unlocatable / verify failed after a snap
+            # verdict: abstain honestly, write nothing.
+            report = exc.report or report
+            report = {**report, "verdict": "abstain",
+                      "reason": exc.reason, "edits": []}
+    sys.stdout.write(outline_snap.render_text(report))
     if args.out:
-        if report["verdict"] == "snap":
-            try:
-                edited = outline_snap.apply(text)
-            except outline_snap.AbstainError as exc:
-                # Tokens unlocatable / verify failed after a snap
-                # verdict: abstain honestly, write nothing.
-                report = exc.report or report
-                report = {**report, "verdict": "abstain",
-                          "reason": exc.reason, "edits": []}
-                sys.stdout.write(outline_snap.render_text(report))
-            else:
-                Path(args.out).write_text(edited, encoding="utf-8")
-                written = True
+        if edited is not None:
+            Path(args.out).write_bytes(edited.encode("utf-8"))
+            written = True
         if written:
             print(f"Snapped board written to {args.out} "
                   f"(input {args.pcb} untouched)")

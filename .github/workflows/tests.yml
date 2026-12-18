@@ -14,6 +14,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: RakTikoo/kicad-preflight
+          # Pinned (adversarial review Minor-4): a floating HEAD could
+          # change parser behaviour under FabReady with no change here.
+          # Bump deliberately, with the suite green, when Preflight moves.
+          ref: 36df0c13f5ac6b8761fa1773bba6169271397e38
           path: preflight-engine
       - uses: actions/setup-python@v5
         with:

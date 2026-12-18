@@ -209,8 +209,11 @@ def generate_cpl(text, offsets_path=None, offsets=None):
             applied, is_known = offset, True
             known += 1
         rotation = (fp.rotation + applied) % 360.0
+        # Not %g: that rounds to 6 significant digits and would emit a
+        # stored 359.999999 as "360" (adversarial review Minor-1).
+        rotation_text = f"{rotation:.6f}".rstrip("0").rstrip(".")
         writer.writerow([fp.ref, f"{fp.x:.4f}", f"{fp.y:.4f}", fp.layer,
-                         f"{rotation:g}"])
+                         rotation_text])
         rows.append({"ref": fp.ref, "footprint": fp.name, "value": fp.value,
                      "mid_x": fp.x, "mid_y": fp.y, "layer": fp.layer,
                      "stored_rotation": fp.rotation, "offset_applied": applied,
@@ -218,6 +221,11 @@ def generate_cpl(text, offsets_path=None, offsets=None):
                      "rotation": rotation, "polarised": fp.polarised,
                      "pad_count": fp.pad_count})
     total = len(rows)
+    seen_refs, duplicate_refs = set(), []
+    for r in rows:
+        if r["ref"] in seen_refs and r["ref"] not in duplicate_refs:
+            duplicate_refs.append(r["ref"])
+        seen_refs.add(r["ref"])
     coverage = {
         "fix": "FIX-4 CPL_FIX", "fab": "jlcpcb",
         "offset_table": table_meta,
@@ -226,6 +234,7 @@ def generate_cpl(text, offsets_path=None, offsets=None):
         "unknown_offset": total - known,
         "known_offset_pct": round(100.0 * known / total, 1) if total else 0.0,
         "flagged_unknowns": flagged,
+        "duplicate_refs": duplicate_refs,
         "excluded": excluded, "skipped": skipped,
         "rows": rows,
     }
@@ -246,6 +255,10 @@ def render_coverage_text(coverage):
     for f in coverage["flagged_unknowns"]:
         lines.append(f"  FLAG {f['ref']} [{f['footprint']}]"
                      f"{' POLARISED' if f['polarised'] else ''}: {f['reason']}")
+    for d in coverage.get("duplicate_refs", []):
+        lines.append(f"  DUPLICATE {d}: designator appears more than once "
+                     f"on the board — CPL rows emitted as-is, board needs "
+                     f"fixing in KiCad")
     for e in coverage["excluded"]:
         lines.append(f"  EXCLUDED {e['ref']} [{e['name']}]: {e['reason']}")
     for s in coverage["skipped"]:

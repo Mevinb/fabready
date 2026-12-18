@@ -19,6 +19,53 @@ def parse_cpl(text):
     return {r[0]: r for r in rows[1:]}
 
 
+def _footprint_block(ref, rotation_text, uuid_suffix):
+    return (
+        "\t(footprint \"Resistor_SMD:R_0805_2012Metric\"\n"
+        "\t\t(layer \"F.Cu\")\n"
+        f"\t\t(uuid \"b000000{uuid_suffix}-0000-4000-8000-000000000001\")\n"
+        f"\t\t(at 10 10 {rotation_text})\n"
+        f"\t\t(property \"Reference\" \"{ref}\" (at 0 -2.2 0) "
+        "(layer \"F.SilkS\"))\n"
+        "\t\t(property \"Value\" \"330R\" (at 0 2.2 0) (layer \"F.Fab\"))\n"
+        "\t\t(attr smd)\n"
+        "\t\t(pad \"1\" smd rect (at -0.95 0) (size 1.1 1.3) "
+        "(layers \"F.Cu\") (net 0 \"\"))\n"
+        "\t\t(pad \"2\" smd rect (at 0.95 0) (size 1.1 1.3) "
+        "(layers \"F.Cu\") (net 0 \"\"))\n\t)\n")
+
+
+def _board_with(*footprint_blocks):
+    return (
+        "(kicad_pcb\n\t(version 20240108)\n\t(generator \"pcbnew\")\n"
+        "\t(layers\n\t\t(0 \"F.Cu\" signal)\n\t\t(31 \"B.Cu\" signal)\n\t)\n"
+        "\t(net 0 \"\")\n" + "".join(footprint_blocks) + ")\n")
+
+
+def _one_footprint_board(ref, rotation_text, uuid_suffix):
+    return _board_with(_footprint_block(ref, rotation_text, uuid_suffix))
+
+
+class AdversarialCplTest(unittest.TestCase):
+    def test_rotation_not_rounded_to_360(self):
+        # Adversarial review Minor-1: a stored 359.999999 must be
+        # emitted as 359.999999, not rounded to "360" by %g formatting.
+        cpl, _ = cpl_fix.generate_cpl(
+            _one_footprint_board("R1", "359.999999", "1"), offsets={})
+        rows = parse_cpl(cpl)
+        self.assertEqual(rows["R1"][4], "359.999999")
+
+    def test_duplicate_designators_flagged(self):
+        # Adversarial review Minor-2: duplicate refs must be flagged
+        # in coverage (TOP5_FIXES FIX-4 verify step), not passed
+        # through silently.
+        board = _board_with(_footprint_block("R1", "0", "1"),
+                            _footprint_block("R1", "0", "2"))
+        _, coverage = cpl_fix.generate_cpl(board, offsets={})
+        self.assertEqual(coverage["duplicate_refs"], ["R1"])
+        self.assertIn("DUPLICATE R1", cpl_fix.render_coverage_text(coverage))
+
+
 class SyntheticBoardTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

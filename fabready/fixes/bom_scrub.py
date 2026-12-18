@@ -67,14 +67,22 @@ def load_sample_dataset(path=None):
         raise ValueError(
             f"dataset {path}: 'name' must label it as SAMPLE data — "
             "FabReady report-only mode refuses unlabelled part data")
+    parts = data.get("parts", [])
+    if not isinstance(parts, list) or \
+            any(not isinstance(p, dict) for p in parts):
+        raise ValueError(
+            f"dataset {path}: 'parts' must be a list of part objects")
+    alternates_raw = data.get("alternates_by_lcsc", {})
+    if not isinstance(alternates_raw, dict):
+        raise ValueError(
+            f"dataset {path}: 'alternates_by_lcsc' must be an object")
     by_mpn, by_lcsc = {}, {}
-    for part in data.get("parts", []):
+    for part in parts:
         if part.get("mpn"):
             by_mpn[_norm(part["mpn"])] = part
         if part.get("lcsc"):
             by_lcsc[_norm(part["lcsc"])] = part
-    alternates = {_norm(k): v for k, v in
-                  data.get("alternates_by_lcsc", {}).items()}
+    alternates = {_norm(k): v for k, v in alternates_raw.items()}
     meta = {"name": data.get("name"), "snapshot_date": data.get("snapshot_date"),
             "note": data.get("note"), "path": str(path)}
     return meta, by_mpn, by_lcsc, alternates

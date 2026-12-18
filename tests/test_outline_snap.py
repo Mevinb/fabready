@@ -269,6 +269,26 @@ class CliTest(unittest.TestCase):
         self.assertIn("usage error", proc.stderr)
         self.assertNotIn("Traceback", proc.stderr)
 
+    def test_cli_crlf_board_stays_crlf(self):
+        # Adversarial review M1: the byte-for-byte promise must hold
+        # through the CLI — a CRLF board's snapped copy stays CRLF.
+        with tempfile.TemporaryDirectory() as tmp:
+            board_path = Path(tmp) / "board.kicad_pcb"
+            board_path.write_bytes(
+                bottom_gap_board().replace("\n", "\r\n").encode("utf-8"))
+            out = Path(tmp) / "snapped.kicad_pcb"
+            proc = run_cli("outline-snap", str(board_path),
+                           "--out", str(out))
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            data = out.read_bytes()
+            self.assertGreater(data.count(b"\r\n"), 0)
+            self.assertEqual(data.count(b"\n"), data.count(b"\r\n"),
+                             "every line ending must still be CRLF")
+            # Input untouched, byte for byte.
+            self.assertEqual(
+                board_path.read_bytes(),
+                bottom_gap_board().replace("\n", "\r\n").encode("utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
