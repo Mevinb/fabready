@@ -2,7 +2,7 @@
 
 Run: `python3 -m unittest discover -s tests -v` (stdlib only).
 
-Suites present (phase 1: FIX-5 report-only + FIX-4 CPL):
+Suites present (phase 1: FIX-5 report-only + FIX-4 CPL; FIX-2 v1):
 
 - `test_bom_scrub.py` — adversarial BOM (placeholder MPN `TBD`, quantity
   5 vs 1 ref, identical duplicate ref, obsolete SAMPLE part with one
@@ -21,10 +21,23 @@ Suites present (phase 1: FIX-5 report-only + FIX-4 CPL):
   board (5 footprints, empty bundled table → 0% known, all flagged).
 - `test_cli.py` — `python -m fabready bom-scrub|cpl` end-to-end,
   JSON outputs, missing file → exit 3 with no traceback.
+- `test_outline_snap.py` — FIX-2 v1 on synthetic boards built inline:
+  snap happy paths (0.2 mm bottom-edge gap, midpoint exact, closure
+  verified, rest of file byte-for-byte unchanged incl. a silk decoy at
+  identical coordinates; corner gap on a large board), already-closed
+  no-op, and must-abstain cases — gap > 0.25 mm, two disjoint chains,
+  closed loop + open slot chain, branching vertex, non-`gr_line`
+  Edge.Cuts items (arc/circle/text), missing outline, area change
+  ≥ 0.1% (small board), self-intersection after snap (spiral chain),
+  unreadable coordinates, degenerate segment. Plus CLI: report-only
+  writes nothing, `--out` writes the snapped copy + JSON, `--out`
+  naming the input refused (exit 3), abstain/already-closed write no
+  file, missing file → exit 3.
 
 Fixtures in `fixtures/`: `bom_adversarial.csv`, `board.kicad_pcb`,
 `offsets.json` (test-only offset, labelled as such).
 
 Not yet built (per docs/BENCHMARK.md): the mutated-board corpus
 (≥20/board/class) and the full adversarial must-abstain suite for
-FIX-1/2/3. Do not claim that coverage yet.
+FIX-1/3 (FIX-2 has the synthetic must-abstain cases above, not corpus
+coverage). Do not claim that coverage yet.

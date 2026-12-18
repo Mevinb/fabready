@@ -3,12 +3,16 @@
     python -m fabready bom-scrub BOM.csv [--dataset PATH] [--json PATH]
     python -m fabready cpl BOARD.kicad_pcb [--offsets PATH]
                            [--out CPL.csv] [--json PATH]
+    python -m fabready outline-snap BOARD.kicad_pcb
+                           [--out NEW.kicad_pcb] [--json PATH]
 
 Exit codes follow Preflight's convention: 0 = ran (findings are data,
-not failures), 3 = usage error (unreadable input, missing engine).
-Nothing here makes a network call, edits a BOM, or edits a board file:
-bom-scrub is report-only and cpl writes only the new CPL file named by
---out (or stdout).
+not failures), 3 = usage error (unreadable input, missing engine,
+--out naming the input board). Nothing here makes a network call or
+edits a file in place: bom-scrub is report-only, cpl writes only the
+new CPL file named by --out (or stdout), and outline-snap without
+--out is report-only — with --out it writes the snapped copy only on
+a snap verdict, and refuses an --out that names the input board.
 """
 
 import argparse
@@ -17,7 +21,16 @@ import sys
 from pathlib import Path
 
 from . import preflight_bridge
-from .fixes import bom_scrub, cpl_fix
+from .fixes import bom_scrub, cpl_fix, outline_snap
+
+
+class _Parser(argparse.ArgumentParser):
+    """Usage errors exit 3 (Preflight's convention), not argparse's 2."""
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        print(f"fabready: usage error: {message}", file=sys.stderr)
+        raise SystemExit(3)
 
 
 def _write_json(path, obj):
@@ -25,8 +38,47 @@ def _write_json(path, obj):
                           encoding="utf-8")
 
 
+def _outline_snap(args):
+    if args.out and Path(args.out).resolve() == Path(args.pcb).resolve():
+        print("fabready: usage error: outline-snap --out must not name "
+              "the input board (never edits in place)", file=sys.stderr)
+        return 3
+    text = Path(args.pcb).read_text(encoding="utf-8")
+    report = outline_snap.analyze_outline(text)
+    sys.stdout.write(outline_snap.render_text(report))
+    written = False
+    if args.out:
+        if report["verdict"] == "snap":
+            try:
+                edited = outline_snap.apply(text)
+            except outline_snap.AbstainError as exc:
+                # Tokens unlocatable / verify failed after a snap
+                # verdict: abstain honestly, write nothing.
+                report = exc.report or report
+                report = {**report, "verdict": "abstain",
+                          "reason": exc.reason, "edits": []}
+                sys.stdout.write(outline_snap.render_text(report))
+            else:
+                Path(args.out).write_text(edited, encoding="utf-8")
+                written = True
+        if written:
+            print(f"Snapped board written to {args.out} "
+                  f"(input {args.pcb} untouched)")
+        else:
+            print(f"No file written to {args.out} "
+                  f"(verdict: {report['verdict']})")
+    else:
+        print("Report only — no file written "
+              "(pass --out NEW.kicad_pcb to write the snapped copy)")
+    if args.json:
+        _write_json(args.json, {**report,
+                                "output": {"path": args.out,
+                                           "written": written}})
+    return 0
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="fabready")
+    parser = _Parser(prog="fabready")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_bom = sub.add_parser("bom-scrub", help="FIX-5 BOM scrub (report-only)")
@@ -42,6 +94,16 @@ def main(argv=None):
     p_cpl.add_argument("--out", default=None, help="write CPL CSV here (default: stdout)")
     p_cpl.add_argument("--json", default=None, help="also write coverage JSON here")
 
+    p_snap = sub.add_parser(
+        "outline-snap",
+        help="FIX-2 snap a single small Edge.Cuts outline gap "
+             "(report-only without --out)")
+    p_snap.add_argument("pcb")
+    p_snap.add_argument("--out", default=None,
+                        help="write snapped board copy here (snap verdict "
+                             "only; must differ from the input board)")
+    p_snap.add_argument("--json", default=None, help="also write JSON report here")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "bom-scrub":
@@ -50,6 +112,8 @@ def main(argv=None):
             sys.stdout.write(bom_scrub.render_text(report))
             if args.json:
                 _write_json(args.json, report)
+        elif args.command == "outline-snap":
+            return _outline_snap(args)
         else:
             cpl_text, coverage = cpl_fix.generate_cpl_file(
                 args.pcb, offsets_path=args.offsets)

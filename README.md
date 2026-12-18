@@ -1,7 +1,7 @@
 # FabReady
 
 **Status: public repo, early build — no launch, no advertising.**
-**Spec + phase 1 landed 2026-12-18.**
+**Spec + phase 1 + FIX-2 v1 landed 2026-12-18.**
 
 FabReady is the agentic evolution of KiCad Preflight: Preflight *checks*,
 FabReady *fixes, packages, and proves* — in a branch, with a human-readable
@@ -13,7 +13,7 @@ findings, applies only mechanical, reversible fixes, re-runs Preflight +
 KiCad DRC (when available) to verify, scrubs the BOM, and emits a
 validated fab-ready package.
 
-## What works today (phase 1)
+## What works today (phase 1 + FIX-2 v1)
 
 - `python -m fabready bom-scrub BOM.csv` — FIX-5 BOM scrub in
   **report-only** mode: missing/placeholder part numbers, quantity vs
@@ -26,18 +26,31 @@ validated fab-ready package.
   JLCPCB format, with a coverage report. The rotation-offset table is
   deliberately empty until entries are verified against real orders:
   unknown footprints pass through unrotated and flagged, never guessed.
-- 27 tests, stdlib only: `python3 -m unittest discover -s tests`
+- `python -m fabready outline-snap BOARD.kicad_pcb [--out NEW.kicad_pcb]`
+  — FIX-2 board-outline endpoint snapping, **conservative v1**: it snaps
+  only a single open chain of root-level `gr_line` items on Edge.Cuts
+  with exactly one gap of > 0.01 mm and ≤ 0.25 mm, moving both endpoints
+  to their midpoint, and only when the snapped outline does not
+  self-intersect and its area changes by < 0.1%. Without `--out` it is
+  report-only; with `--out` it writes the snapped copy (never in place)
+  on a snap verdict only, preserving the rest of the file byte-for-byte.
+  Any other Edge.Cuts item type (arc/circle/rect/poly/text/...),
+  multiple chains or gaps, branching vertices, a larger gap, or a
+  missing outline → abstain with a stated reason, nothing written. An
+  already-closed outline is a clean no-op.
+- 49 tests, stdlib only: `python3 -m unittest discover -s tests`
 
 **Dependency:** FabReady reuses the KiCad Preflight engine for parsing
 (it does not reimplement it). Point it at a checkout of
 [RakTikoo/kicad-preflight](https://github.com/RakTikoo/kicad-preflight)
 with `FABREADY_PREFLIGHT_SRC=/path/to/kicad-preflight`. Without it, the
-BOM/CPL commands stop with a clear message saying exactly that — they
+commands stop with a clear message saying exactly that — they
 never fall back to a home-grown parser. CI checks out the engine the
 same way (`.github/workflows/tests.yml`).
 
-Not built yet: FIX-1 silk clip, FIX-2 outline snap, FIX-3 zone refill,
-the GitHub Action wiring, the KiCad plugin, and the benchmark corpus
+Not built yet: FIX-1 silk clip, FIX-3 zone refill, outline snapping
+beyond the v1 `gr_line`-only single-gap scope above, the GitHub Action
+wiring, the KiCad plugin, and the benchmark corpus
 in `docs/BENCHMARK.md`. Nothing here claims that coverage.
 
 ## Hard rules

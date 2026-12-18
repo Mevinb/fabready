@@ -76,7 +76,9 @@ tests/               unit + adversarial suites (see BENCHMARK.md)
 
 1. FIX-5 BOM scrub in report-only mode + FIX-4 CPL generation
    (data-only fixes — lowest risk, testable without KiCad installed).
-2. FIX-2 outline snap + FIX-1 silk clip (board-file fixes, corpus-gated).
+2. FIX-2 outline snap (v1 `gr_line`-only single-gap scope landed
+   2026-12-18; corpus coverage not built) + FIX-1 silk clip
+   (board-file fixes, corpus-gated).
 3. FIX-3 zone refill (needs kicad-cli present; abstains otherwise).
 4. Action wrapper, then PCM plugin.
 5. Benchmark publish (local page first), then the user test.
