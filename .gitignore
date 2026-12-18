@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+fabready-out/
+fabready/data/lcsc_cache/
+.venv/
+dist/
+*.zip

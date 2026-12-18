@@ -1,0 +1,12 @@
+name: FabReady
+description: "Fix top-5 mechanical DFM classes in a branch and emit a fab-ready package. Scaffold — unpublished."
+inputs:
+  project_path: { required: true }
+  fab: { default: "jlcpcb" }
+  mode: { default: "report", description: "report | fix (fix is opt-in)" }
+  lcsc_scrub: { default: "true" }
+runs:
+  using: composite
+  steps:
+    - run: echo "FabReady scaffold — pipeline not implemented yet"
+      shell: bash

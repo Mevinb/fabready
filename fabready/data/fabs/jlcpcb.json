@@ -1,0 +1,15 @@
+{
+  "fab": "jlcpcb",
+  "source": "jlcpcb.com/capabilities/pcb-capabilities via KiCad Preflight docs/COVERAGE.md (checked 2026-11-10)",
+  "standard_process_2layer_1oz": {
+    "min_trace_width_mm": 0.10,
+    "min_trace_space_mm": 0.10,
+    "min_via_drill_mm": 0.15,
+    "min_via_diameter_mm": 0.25,
+    "min_drill_mm": 0.15,
+    "min_copper_edge_clearance_mm": 0.20,
+    "min_plated_slot_mm": 0.50
+  },
+  "bom_headers": ["Comment", "Designator", "Footprint", "LCSC Part #"],
+  "cpl_headers": ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]
+}
