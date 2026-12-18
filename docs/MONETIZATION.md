@@ -56,7 +56,11 @@ fixes that.
    costs at this point are a small VPS (~$5–10/mo) plus a domain
    (~$10–15/yr); Rakshit approved that scale of fee on 2026-12-18 —
    "small fee is ok if it scales" — i.e. spend stays proportional to
-   paying usage, and nothing is bought before switch-on.
+   paying usage, and nothing is bought before switch-on. Costs should
+   be bought at India pricing where a service offers it (hosting,
+   payment processing, tooling — Rakshit's note, 2026-12-18): customers
+   are global and pay the USD prices above, while the cost base sits in
+   India, which widens the margin instead of shrinking it.
 3. **After first paying cohort:** team tier, second fab (PCBWay),
    SkillSentry's paid remediation tier reuses the same hosted/billing
    base — the five builds share one commercial chassis.
