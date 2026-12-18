@@ -10,8 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the KiCad Preflight engine (FabReady's dependency)
+        uses: actions/checkout@v4
+        with:
+          repository: RakTikoo/kicad-preflight
+          path: preflight-engine
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Run test suite (stdlib only, no installs)
+        env:
+          FABREADY_PREFLIGHT_SRC: ${{ github.workspace }}/preflight-engine
         run: python3 -m unittest discover -s tests -v

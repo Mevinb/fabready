@@ -28,6 +28,14 @@ validated fab-ready package.
   unknown footprints pass through unrotated and flagged, never guessed.
 - 27 tests, stdlib only: `python3 -m unittest discover -s tests`
 
+**Dependency:** FabReady reuses the KiCad Preflight engine for parsing
+(it does not reimplement it). Point it at a checkout of
+[RakTikoo/kicad-preflight](https://github.com/RakTikoo/kicad-preflight)
+with `FABREADY_PREFLIGHT_SRC=/path/to/kicad-preflight`. Without it, the
+BOM/CPL commands stop with a clear message saying exactly that — they
+never fall back to a home-grown parser. CI checks out the engine the
+same way (`.github/workflows/tests.yml`).
+
 Not built yet: FIX-1 silk clip, FIX-2 outline snap, FIX-3 zone refill,
 the GitHub Action wiring, the KiCad plugin, and the benchmark corpus
 in `docs/BENCHMARK.md`. Nothing here claims that coverage.
