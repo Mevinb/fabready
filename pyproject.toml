@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fabready"
-version = "0.0.1"
+version = "0.1.0"
 description = "Agentic fab-ready packaging for KiCad projects, built on KiCad Preflight."
 requires-python = ">=3.10"
 license = { text = "MIT" }
