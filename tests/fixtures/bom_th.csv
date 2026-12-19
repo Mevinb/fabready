@@ -1,0 +1,12 @@
+Reference,Qty,Value,Footprint,MPN,LCSC
+U1,1,NE555,Package_DIP:DIP-8_W7.62mm,,C900101
+R1,1,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,TH-10K,C900102
+R2-R4,3,330R,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,TH-330R,C900103
+C1,1,10uF,Capacitor_THT:CP_Radial_D5.0mm_P2.00mm,TH-10UF,C900104
+C2,1,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,TH-100NF,C900105
+D1,1,LED Red,LED_THT:LED_D5.0mm,,C900106
+D2,1,LED Green,LED_THT:LED_D5.0mm,TH-GREEN,C900107
+D3,1,LED Green,LED_THT:LED_D5.0mm,TH-GREEN,C900107
+SW1,1,Pushbutton,Button_Switch_THT:SW_PUSH_6mm,TH-PUSH,
+J1,1,Power,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,TH-HEADER,C900109
+R1,1,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,TH-10K,C900102

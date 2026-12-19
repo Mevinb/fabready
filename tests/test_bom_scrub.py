@@ -1,4 +1,5 @@
 import copy
+import csv
 import json
 import sys
 import unittest
@@ -102,6 +103,48 @@ class AdversarialBomTest(unittest.TestCase):
     def test_apply_abstains(self):
         with self.assertRaises(bom_scrub.ReportOnlyError):
             bom_scrub.apply("anything")
+
+
+class ThroughHoleBomTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        # The stock fixture is CSV, but the sample loader takes JSON with
+        # numeric stock levels. Keep the conversion local to this test.
+        with (FIXTURES / "parts_th.csv").open(encoding="utf-8", newline="") as f:
+            parts = [dict(row, stock=int(row["stock"])) for row in csv.DictReader(f)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "parts.json"
+            path.write_text(json.dumps({"name": "SAMPLE through-hole stock",
+                                        "parts": parts}), encoding="utf-8")
+            dataset = bom_scrub.load_sample_dataset(path)
+            cls.report = bom_scrub.scrub_bom_file(FIXTURES / "bom_th.csv",
+                                                  dataset=dataset)
+
+    def test_report_discloses_offline_sample(self):
+        self.assertEqual(self.report["mode"], "report-only")
+        self.assertEqual(self.report["live_lcsc"]["status"], "unavailable")
+        text = bom_scrub.render_text(self.report)
+        self.assertIn("Dataset: SAMPLE through-hole stock", text)
+        self.assertIn("Live LCSC: UNAVAILABLE", text)
+
+    def test_lcsc_stock_and_missing_number(self):
+        rows = {row["refs"][0]: row for row in self.report["rows"]}
+        self.assertEqual(rows["U1"]["dataset"]["matched_by"], "lcsc")
+        self.assertEqual(rows["U1"]["dataset"]["stock"], 120)
+        self.assertEqual(rows["U1"]["issues"], [])
+        self.assertEqual(rows["D1"]["dataset"]["stock"], 0)
+        self.assertIn("PART_OUT_OF_STOCK_SAMPLE",
+                      [issue["code"] for issue in rows["D1"]["issues"]])
+        # A sample MPN match is not a supplied MPN-to-LCSC mapping.
+        self.assertEqual(rows["SW1"]["dataset"]["matched_by"], "mpn")
+        self.assertIn("BOM_MISSING_LCSC",
+                      [issue["code"] for issue in rows["SW1"]["issues"]])
+
+    def test_only_repeated_reference_gets_a_merge(self):
+        # D2 and D3 share a part number but are distinct LEDs.
+        proposals = [(w["type"], w["refs"]) for w in self.report["would_change"]]
+        self.assertEqual(proposals, [("merge_duplicate_reference_rows", ["R1"])])
 
 
 class FillAndAmbiguityTest(unittest.TestCase):
